@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  package:
+    name: Package ${{ matrix.rid }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - rid: win-x64
+            runner: windows-latest
+          - rid: win-arm64
+            # Native AOT needs the target's linker, so Arm64 builds on an Arm64 runner.
+            runner: windows-11-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $rid = '${{ matrix.rid }}'
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $single = @('-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true', '--self-contained')
+          New-Item -ItemType Directory -Force dist | Out-Null
+          dotnet publish src/Serra.Cli -c Release -r $rid -p:Version=$version -o out/cli
+          dotnet publish src/Serra.Workload.Uia -c Release -r $rid -p:Version=$version @single -o out/uia
+          dotnet publish src/Serra.App -c Release -r $rid -p:Version=$version @single -o out/app
+          foreach ($target in 'cli', 'app') {
+            $dir = "stage/serra-$target-$version-$rid"
+            New-Item -ItemType Directory -Force $dir | Out-Null
+            Copy-Item out/$target/*.exe $dir
+            Copy-Item out/uia/serra-uia.exe $dir
+            Copy-Item README.md, LICENSE, THIRD_PARTY_NOTICES.md, CHANGELOG.md $dir
+            Compress-Archive -Path "$dir/*" -DestinationPath "dist/serra-$target-$version-$rid.zip" -Force
+          }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ matrix.rid }}
+          path: dist/*.zip
+
+  release:
+    name: GitHub release
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum *.zip > SHA256SUMS
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.zip
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "CHANGELOG.md has no section for $version" >&2; exit 1; fi
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS --title "Serra $GITHUB_REF_NAME" --notes-file notes.md --verify-tag

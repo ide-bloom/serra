@@ -1,0 +1,21 @@
+# Console workload: feed a line, check the output and the file it writes.
+# SERRA_TESTAPPS points at the folder with the built test applications.
+name: ann-clean
+kind: console
+target:
+  executable: "%SERRA_TESTAPPS%\\ann-clean.exe"
+timeoutSeconds: 30
+console:
+  stdin: "hello serra\n"
+  expect:
+    exitCode: 0
+    stdout:
+    - '^ann-clean ok$'
+    - '^checksum \d+$'
+    files:
+    - {path: ann-clean.out}
+oracles:
+  exitCode: true
+  noCrash: true
+  noEnforcementEvents: true
+  checkpoints: true

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Trial launcher for Serra: mitigation creation attributes, job objects, timeouts, crash and exit capture.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Serra.Core\Serra.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Serra.IntegrationTests" />
+  </ItemGroup>
+</Project>

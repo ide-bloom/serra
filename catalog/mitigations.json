@@ -1,0 +1,1100 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "Microsoft Learn Exploit Protection documentation, Windows SDK 10.0.26100.0 winbase.h, the ProcessMitigations PowerShell module and the Microsoft-Windows-Security-Mitigations provider manifest",
+  "mitigations": [
+    {
+      "id": "DEP",
+      "name": "Data Execution Prevention (DEP)",
+      "summary": "Blocks code execution from memory pages that are not marked executable.",
+      "policy": {
+        "element": "DEP",
+        "attribute": "Enable"
+      },
+      "cmdlet": "DEP",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x1",
+        "bits": "0x1"
+      },
+      "audit": null,
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32
+      ],
+      "hardware": null,
+      "weight": 6,
+      "rationale": "Non-executable data pages are the base layer every later code-reuse mitigation assumes; on 32-bit images it is still opt-out.",
+      "compatibility": "All x64, ARM and Arm64 executables run with DEP and it cannot be disabled, so Serra only tests it for 32-bit images. Applications built before Windows XP SP2 can break; ATL thunk emulation exists for Visual Studio 7.1-era code.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "MandatoryASLR",
+      "name": "Force randomization for images (Mandatory ASLR)",
+      "summary": "Forces images that did not opt in with /DYNAMICBASE to be relocated.",
+      "policy": {
+        "element": "ASLR",
+        "attribute": "ForceRelocateImages"
+      },
+      "cmdlet": "ForceRelocateImages",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x300",
+        "bits": "0x100"
+      },
+      "audit": null,
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 5,
+      "rationale": "Removes predictable image base addresses that code-reuse exploits rely on when a single module lacks /DYNAMICBASE.",
+      "compatibility": "Old applications whose images were stripped of relocation data may fail to load modules.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "RequireRelocations",
+      "name": "Mandatory ASLR: do not allow stripped images",
+      "summary": "Refuses to load images that cannot be relocated because their relocation data was stripped.",
+      "policy": {
+        "element": "ASLR",
+        "attribute": "RequireInfo"
+      },
+      "cmdlet": "RequireInfo",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x300",
+        "bits": "0x300"
+      },
+      "audit": null,
+      "requires": [
+        "MandatoryASLR"
+      ],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 2,
+      "rationale": "Closes the gap Mandatory ASLR leaves for images that cannot be relocated, at a small additional compatibility cost.",
+      "compatibility": "Any image without a relocation table fails to load instead of loading at its preferred base.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "BottomUpASLR",
+      "name": "Randomize memory allocations (Bottom-up ASLR)",
+      "summary": "Randomizes the base of bottom-up allocations such as heaps and stacks.",
+      "policy": {
+        "element": "ASLR",
+        "attribute": "BottomUp"
+      },
+      "cmdlet": "BottomUp",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x30000",
+        "bits": "0x10000"
+      },
+      "audit": null,
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 4,
+      "rationale": "Adds entropy to heap and stack placement, which raises the cost of heap spraying and pointer guessing.",
+      "compatibility": "Applications that store pointers in 32-bit variables can misbehave.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "HighEntropyASLR",
+      "name": "Bottom-up ASLR: high entropy",
+      "summary": "Uses the 64-bit address space (up to 1 TB of variance) for bottom-up randomization.",
+      "policy": {
+        "element": "ASLR",
+        "attribute": "HighEntropy"
+      },
+      "cmdlet": "HighEntropy",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x300000",
+        "bits": "0x100000"
+      },
+      "audit": null,
+      "requires": [
+        "BottomUpASLR"
+      ],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        64
+      ],
+      "hardware": null,
+      "weight": 4,
+      "rationale": "Multiplies the address space an attacker must guess in 64-bit processes.",
+      "compatibility": "Applies to 64-bit images only. Code that truncates pointers to 32 bits breaks.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "StrictHandle",
+      "name": "Validate handle usage",
+      "summary": "Raises an exception when the process uses an invalid handle.",
+      "policy": {
+        "element": "StrictHandle",
+        "attribute": "Enable"
+      },
+      "cmdlet": "StrictHandle",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x3000000",
+        "bits": "0x1000000"
+      },
+      "audit": null,
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 3,
+      "rationale": "Turns handle-reuse and use-after-close bugs into immediate, non-exploitable crashes.",
+      "compatibility": "Applications that do not track handle lifetimes correctly crash. Windows applies this automatically to Store applications.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "Win32kSystemCalls",
+      "name": "Disable Win32k system calls",
+      "summary": "Prevents threads from converting to GUI threads, which blocks all calls into win32k.sys.",
+      "policy": {
+        "element": "SystemCalls",
+        "attribute": "DisableWin32kSystemCalls"
+      },
+      "cmdlet": "DisableWin32kSystemCalls",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x30000000",
+        "bits": "0x10000000"
+      },
+      "audit": {
+        "cmdlet": "AuditSystemCall",
+        "policyAttribute": "Audit",
+        "creation": null,
+        "auditEvents": [
+          9
+        ],
+        "enforceEvents": [
+          10
+        ]
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 9,
+      "rationale": "Removes win32k.sys, historically the largest source of kernel elevation-of-privilege bugs reachable from user mode, from the process attack surface.",
+      "compatibility": "Only usable for processes without a user interface. Any application that creates windows breaks.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/defender-endpoint/evaluate-exploit-protection",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "ExtensionPoints",
+      "name": "Disable extension points",
+      "summary": "Blocks AppInit DLLs, legacy IMEs and Windows event hook DLLs from loading into the process.",
+      "policy": {
+        "element": "ExtensionPoints",
+        "attribute": "DisableExtensionPoints"
+      },
+      "cmdlet": "DisableExtensionPoints",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x300000000",
+        "bits": "0x100000000"
+      },
+      "audit": null,
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 5,
+      "rationale": "Closes legacy, system-wide DLL injection paths commonly abused for persistence and code injection.",
+      "compatibility": "Low compatibility impact. Non-Microsoft legacy input method editors and tools that rely on AppInit DLLs stop loading.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "ACG",
+      "name": "Arbitrary code guard (ACG)",
+      "summary": "Prevents the process from creating or modifying executable memory.",
+      "policy": {
+        "element": "DynamicCode",
+        "attribute": "BlockDynamicCode"
+      },
+      "cmdlet": "BlockDynamicCode",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x3000000000",
+        "bits": "0x1000000000"
+      },
+      "audit": {
+        "cmdlet": "AuditDynamicCode",
+        "policyAttribute": "Audit",
+        "creation": null,
+        "auditEvents": [
+          1
+        ],
+        "enforceEvents": [
+          2
+        ]
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 10,
+      "rationale": "Stops exploits from staging shellcode in memory at all, which defeats a whole class of payload delivery.",
+      "compatibility": "Incompatible with just-in-time compilers and anything that generates code at run time; browsers must move JIT out of process.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/defender-endpoint/evaluate-exploit-protection",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "CFG",
+      "name": "Control flow guard (CFG)",
+      "summary": "Validates indirect call targets at run time.",
+      "policy": {
+        "element": "ControlFlowGuard",
+        "attribute": "Enable"
+      },
+      "cmdlet": "CFG",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x30000000000",
+        "bits": "0x10000000000"
+      },
+      "audit": null,
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 6,
+      "rationale": "Forward-edge control-flow integrity: indirect calls can only reach valid function entry points.",
+      "compatibility": "Most applications work because CFG is compiled in; code in images built without /guard:cf is not checked.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "CFGExportSuppression",
+      "name": "CFG: suppress exports",
+      "summary": "Treats exported functions as invalid indirect call targets unless they are resolved dynamically.",
+      "policy": {
+        "element": "ControlFlowGuard",
+        "attribute": "SuppressExports"
+      },
+      "cmdlet": "SuppressExports",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x30000000000",
+        "bits": "0x30000000000"
+      },
+      "audit": null,
+      "requires": [
+        "CFG"
+      ],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 3,
+      "rationale": "Shrinks the set of valid CFG targets by excluding exports an attacker could otherwise call indirectly.",
+      "compatibility": "Code that calls exports through pointers it did not obtain from GetProcAddress can break.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "StrictCFG",
+      "name": "CFG: strict mode",
+      "summary": "Refuses to load images that were not built with CFG and contain executable code.",
+      "policy": {
+        "element": "ControlFlowGuard",
+        "attribute": "StrictControlFlowGuard"
+      },
+      "cmdlet": "StrictCFG",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 1,
+        "mask": "0x300",
+        "bits": "0x100"
+      },
+      "audit": null,
+      "requires": [
+        "CFG"
+      ],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 4,
+      "rationale": "Ensures no module in the process is a CFG-free hole an attacker can pivot through.",
+      "compatibility": "Any loaded binary without CFG instrumentation fails to load, which affects many third-party plug-ins.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "CIG",
+      "name": "Code integrity guard (Microsoft-signed images only)",
+      "summary": "Only allows images signed by Microsoft, including WHQL-signed images, to load.",
+      "policy": {
+        "element": "SignedBinaries",
+        "attribute": "MicrosoftSignedOnly"
+      },
+      "cmdlet": "MicrosoftSignedOnly",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x300000000000",
+        "bits": "0x100000000000"
+      },
+      "audit": {
+        "cmdlet": "AuditMicrosoftSigned",
+        "policyAttribute": "Audit",
+        "creation": null,
+        "auditEvents": [
+          11
+        ],
+        "enforceEvents": [
+          12
+        ]
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 9,
+      "rationale": "Blocks DLL planting and injection of attacker-controlled modules into the process.",
+      "compatibility": "Incompatible with most non-Microsoft software, which loads its own unsigned or non-Microsoft-signed DLLs. Microsoft documents event 11 for audit mode, but on Windows 11 23H2 (build 22631) Serra observed none, so audit prediction may miss CIG; enforce-mode trials still decide it.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/defender-endpoint/evaluate-exploit-protection",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "ModuleDependencySigning",
+      "name": "Validate image dependency integrity",
+      "summary": "Requires static dependencies of Windows-signed binaries to also be Windows-signed.",
+      "policy": {
+        "element": "SignedBinaries",
+        "attribute": "EnforceModuleDependencySigning"
+      },
+      "cmdlet": "EnforceModuleDependencySigning",
+      "creation": null,
+      "audit": null,
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 3,
+      "rationale": "Prevents an attacker from substituting a malicious DLL for a dependency of a Windows binary.",
+      "compatibility": "Applications that ship private copies of Windows binaries break. Only available as a per-image setting, so Serra needs elevation to test it.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/powershell/module/processmitigations/set-processmitigation"
+      ]
+    },
+    {
+      "id": "NonSystemFonts",
+      "name": "Block untrusted fonts",
+      "summary": "Only allows GDI fonts installed in the system fonts directory to load.",
+      "policy": {
+        "element": "Fonts",
+        "attribute": "DisableNonSystemFonts"
+      },
+      "cmdlet": "DisableNonSystemFonts",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x3000000000000",
+        "bits": "0x1000000000000"
+      },
+      "audit": {
+        "cmdlet": "AuditFont",
+        "policyAttribute": "Audit",
+        "creation": null,
+        "auditEvents": [],
+        "enforceEvents": []
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 2,
+      "rationale": "Reduces font-parsing attack surface. Windows 10 1607 and later already parse fonts in an isolated user-mode process, so the remaining benefit is small.",
+      "compatibility": "Mostly affects web fonts in legacy Internet Explorer 11 and IE mode; Office UI can be affected. Edge and DirectWrite are not. Its audit events are not written by the Security-Mitigations provider, so Serra cannot use audit mode to predict it.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "RemoteImages",
+      "name": "Block remote images",
+      "summary": "Prevents the process from loading images from remote devices such as UNC shares.",
+      "policy": {
+        "element": "ImageLoad",
+        "attribute": "BlockRemoteImageLoads"
+      },
+      "cmdlet": "BlockRemoteImageLoads",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x30000000000000",
+        "bits": "0x10000000000000"
+      },
+      "audit": {
+        "cmdlet": "AuditRemoteImageLoads",
+        "policyAttribute": "AuditRemoteImageLoads",
+        "creation": null,
+        "auditEvents": [
+          7
+        ],
+        "enforceEvents": [
+          8
+        ]
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 5,
+      "rationale": "Blocks loading attacker-hosted DLLs from network shares, a common remote code execution step.",
+      "compatibility": "Applications that load plug-ins or modules from network locations break.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/defender-endpoint/evaluate-exploit-protection",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "LowLabelImages",
+      "name": "Block low integrity images",
+      "summary": "Prevents loading images that carry a low integrity label, such as files written by sandboxed processes.",
+      "policy": {
+        "element": "ImageLoad",
+        "attribute": "BlockLowLabelImageLoads"
+      },
+      "cmdlet": "BlockLowLabelImageLoads",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x300000000000000",
+        "bits": "0x100000000000000"
+      },
+      "audit": {
+        "cmdlet": "AuditLowLabelImageLoads",
+        "policyAttribute": "AuditLowLabelImageLoads",
+        "creation": null,
+        "auditEvents": [
+          5
+        ],
+        "enforceEvents": [
+          6
+        ]
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 4,
+      "rationale": "Stops a compromised low-integrity process from planting a DLL that a higher-integrity process later loads.",
+      "compatibility": "Files downloaded or written by sandboxed processes may fail to load.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/defender-endpoint/evaluate-exploit-protection",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "PreferSystem32",
+      "name": "Prefer System32 images",
+      "summary": "Searches System32 before the application directory when loading DLLs by name.",
+      "policy": {
+        "element": "ImageLoad",
+        "attribute": "PreferSystem32"
+      },
+      "cmdlet": "PreferSystem32",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x3000000000000000",
+        "bits": "0x1000000000000000"
+      },
+      "audit": {
+        "cmdlet": "AuditPreferSystem32",
+        "policyAttribute": "AuditPreferSystem32",
+        "creation": null,
+        "auditEvents": [],
+        "enforceEvents": []
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 2,
+      "rationale": "Defeats DLL search-order hijacking of system DLL names from the application directory.",
+      "compatibility": "Applications that deliberately ship private copies of system DLLs load the System32 copy instead. No Security-Mitigations audit event is documented for it.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "EAF",
+      "name": "Export address filtering (EAF)",
+      "summary": "Guards export address table reads of ntdll, kernelbase and kernel32 from code that is not backed by an image.",
+      "policy": {
+        "element": "Payload",
+        "attribute": "EnableExportAddressFilter"
+      },
+      "cmdlet": "EnableExportAddressFilter",
+      "creation": null,
+      "audit": {
+        "cmdlet": "AuditEnableExportAddressFilter",
+        "policyAttribute": "AuditEnableExportAddressFilter",
+        "creation": null,
+        "auditEvents": [
+          13
+        ],
+        "enforceEvents": [
+          14
+        ]
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 3,
+      "rationale": "Detects shellcode that resolves APIs by walking export tables. Microsoft lists it as deprecated in favor of ACG.",
+      "compatibility": "Debuggers, sandboxes, DRM and anti-debugging software break, as do .NET Framework 2.0/3.5 applications. Per-image setting only, so Serra needs elevation to test it. Microsoft's table says audit is not available through the cmdlets, but the ProcessMitigations module shipped with Windows 11 accepts AuditEnableExportAddressFilter.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/defender-endpoint/enable-exploit-protection",
+        "https://learn.microsoft.com/en-us/powershell/module/processmitigations/set-processmitigation"
+      ]
+    },
+    {
+      "id": "EAFPlus",
+      "name": "Export address filtering plus (EAF+)",
+      "summary": "Extends EAF to more modules and also guards the MZ header page.",
+      "policy": {
+        "element": "Payload",
+        "attribute": "EnableExportAddressFilterPlus"
+      },
+      "cmdlet": "EnableExportAddressFilterPlus",
+      "creation": null,
+      "audit": {
+        "cmdlet": "AuditEnableExportAddressFilterPlus",
+        "policyAttribute": "AuditEnableExportAddressFilterPlus",
+        "creation": null,
+        "auditEvents": [
+          15
+        ],
+        "enforceEvents": [
+          16
+        ]
+      },
+      "requires": [
+        "EAF"
+      ],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 2,
+      "rationale": "Widens EAF's coverage to commonly exploited modules. Deprecated alongside EAF.",
+      "compatibility": "Same compatibility profile as EAF, over more modules. Per-image setting only.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/powershell/module/processmitigations/set-processmitigation"
+      ]
+    },
+    {
+      "id": "IAF",
+      "name": "Import address filtering (IAF)",
+      "summary": "Guards import address table entries of sensitive APIs.",
+      "policy": {
+        "element": "Payload",
+        "attribute": "EnableImportAddressFilter"
+      },
+      "cmdlet": "EnableImportAddressFilter",
+      "creation": null,
+      "audit": {
+        "cmdlet": "AuditEnableImportAddressFilter",
+        "policyAttribute": "AuditEnableImportAddressFilter",
+        "creation": null,
+        "auditEvents": [
+          17
+        ],
+        "enforceEvents": [
+          18
+        ]
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 2,
+      "rationale": "Detects shellcode that finds APIs through the import table. Deprecated by Microsoft.",
+      "compatibility": "Security software and compatibility shims that patch import tables break, as do .NET Framework 2.0/3.5 applications. Per-image setting only.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/defender-endpoint/enable-exploit-protection"
+      ]
+    },
+    {
+      "id": "RopStackPivot",
+      "name": "Validate stack integrity (StackPivot)",
+      "summary": "Checks that the stack pointer is inside the thread's stack when sensitive APIs are called.",
+      "policy": {
+        "element": "Payload",
+        "attribute": "EnableRopStackPivot"
+      },
+      "cmdlet": "EnableRopStackPivot",
+      "creation": null,
+      "audit": {
+        "cmdlet": "AuditEnableRopStackPivot",
+        "policyAttribute": "AuditEnableRopStackPivot",
+        "creation": null,
+        "auditEvents": [
+          19
+        ],
+        "enforceEvents": [
+          20
+        ]
+      },
+      "requires": [],
+      "conflicts": [
+        "ACG"
+      ],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 2,
+      "rationale": "Detects ROP chains that pivot the stack to attacker-controlled memory. Deprecated by Microsoft in favor of ACG and shadow stacks.",
+      "compatibility": "Microsoft documents the ROP checks as incompatible with ACG, so Serra never tests them together. Per-image setting only.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference"
+      ]
+    },
+    {
+      "id": "RopCallerCheck",
+      "name": "Validate API invocation (CallerCheck)",
+      "summary": "Checks that sensitive APIs are invoked by a legitimate call instruction.",
+      "policy": {
+        "element": "Payload",
+        "attribute": "EnableRopCallerCheck"
+      },
+      "cmdlet": "EnableRopCallerCheck",
+      "creation": null,
+      "audit": {
+        "cmdlet": "AuditEnableRopCallerCheck",
+        "policyAttribute": "AuditEnableRopCallerCheck",
+        "creation": null,
+        "auditEvents": [
+          21
+        ],
+        "enforceEvents": [
+          22
+        ]
+      },
+      "requires": [],
+      "conflicts": [
+        "ACG"
+      ],
+      "minBuild": 16299,
+      "bitness": [
+        32
+      ],
+      "hardware": null,
+      "weight": 2,
+      "rationale": "Detects ROP gadgets that return into sensitive APIs. Deprecated by Microsoft.",
+      "compatibility": "Incompatible with ACG. Microsoft documents SimExec as 32-bit only; Serra applies the same limit to CallerCheck because the two share an interception list and EMET shipped both for 32-bit processes. Per-image setting only.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference"
+      ]
+    },
+    {
+      "id": "RopSimExec",
+      "name": "Simulate execution (SimExec)",
+      "summary": "Simulates the instructions that follow a sensitive API call to detect ROP gadgets.",
+      "policy": {
+        "element": "Payload",
+        "attribute": "EnableRopSimExec"
+      },
+      "cmdlet": "EnableRopSimExec",
+      "creation": null,
+      "audit": {
+        "cmdlet": "AuditEnableRopSimExec",
+        "policyAttribute": "AuditEnableRopSimExec",
+        "creation": null,
+        "auditEvents": [
+          23
+        ],
+        "enforceEvents": [
+          24
+        ]
+      },
+      "requires": [],
+      "conflicts": [
+        "ACG"
+      ],
+      "minBuild": 16299,
+      "bitness": [
+        32
+      ],
+      "hardware": null,
+      "weight": 2,
+      "rationale": "Detects ROP chains that return into sensitive APIs. Deprecated by Microsoft.",
+      "compatibility": "Incompatible with ACG and documented as 32-bit only. Per-image setting only.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference"
+      ]
+    },
+    {
+      "id": "SEHOP",
+      "name": "Validate exception chains (SEHOP)",
+      "summary": "Validates the integrity of the structured exception handler chain before dispatching an exception.",
+      "policy": {
+        "element": "SEHOP",
+        "attribute": "Enable"
+      },
+      "cmdlet": "SEHOP",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x4",
+        "bits": "0x4"
+      },
+      "audit": {
+        "cmdlet": "AuditSEHOP",
+        "policyAttribute": "Audit",
+        "creation": null,
+        "auditEvents": [],
+        "enforceEvents": []
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32
+      ],
+      "hardware": null,
+      "weight": 4,
+      "rationale": "Defeats structured exception handler overwrite exploits in 32-bit processes.",
+      "compatibility": "Rare compatibility issues. Only configurable for 32-bit (x86) images; 64-bit code uses table-based exception handling. No Security-Mitigations audit event is documented for it.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "HeapTerminate",
+      "name": "Validate heap integrity",
+      "summary": "Terminates the process when heap corruption is detected.",
+      "policy": {
+        "element": "Heap",
+        "attribute": "TerminateOnError"
+      },
+      "cmdlet": "TerminateOnError",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 0,
+        "mask": "0x3000",
+        "bits": "0x1000"
+      },
+      "audit": null,
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 3,
+      "rationale": "Prevents an exploit from continuing after corrupting heap metadata.",
+      "compatibility": "Already on by default for 64-bit applications and for 32-bit applications that target Windows Vista or later.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "ChildProcess",
+      "name": "Do not allow child processes",
+      "summary": "Prevents the process from creating child processes.",
+      "policy": {
+        "element": "ChildProcess",
+        "attribute": "DisallowChildProcessCreation"
+      },
+      "cmdlet": "DisallowChildProcessCreation",
+      "creation": {
+        "attribute": "ChildProcessPolicy",
+        "word": 0,
+        "mask": "0x1",
+        "bits": "0x1"
+      },
+      "audit": {
+        "cmdlet": "AuditChildProcess",
+        "policyAttribute": "Audit",
+        "creation": null,
+        "auditEvents": [
+          3
+        ],
+        "enforceEvents": [
+          4
+        ]
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 16299,
+      "bitness": [
+        32,
+        64
+      ],
+      "hardware": null,
+      "weight": 8,
+      "rationale": "Breaks the most common post-exploitation step: launching a shell, script host or downloader.",
+      "compatibility": "Anything that launches another program breaks, including hyperlinks that open the default browser.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/customize-exploit-protection",
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/defender-endpoint/evaluate-exploit-protection",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "ShadowStack",
+      "name": "Hardware-enforced stack protection",
+      "summary": "Uses CPU shadow stacks (Intel CET or AMD shadow stacks) to verify return addresses in modules marked compatible.",
+      "policy": {
+        "element": "UserShadowStack",
+        "attribute": "UserShadowStack"
+      },
+      "cmdlet": "UserShadowStack",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 1,
+        "mask": "0x30000000",
+        "bits": "0x10000000"
+      },
+      "audit": {
+        "cmdlet": "AuditUserShadowStack",
+        "policyAttribute": "AuditUserShadowStack",
+        "creation": {
+          "attribute": "MitigationAuditPolicy",
+          "word": 1,
+          "mask": "0x30000000",
+          "bits": "0x10000000"
+        },
+        "auditEvents": [
+          25
+        ],
+        "enforceEvents": [
+          26
+        ]
+      },
+      "requires": [],
+      "conflicts": [],
+      "minBuild": 19041,
+      "bitness": [
+        64
+      ],
+      "hardware": "cet",
+      "weight": 8,
+      "rationale": "Hardware backward-edge control-flow integrity that defeats return-oriented programming.",
+      "compatibility": "Requires a CPU with shadow stack support and a 64-bit process. In compatible mode, only modules built with /CETCOMPAT are enforced.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/cpp/build/reference/cetcompat",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    },
+    {
+      "id": "ShadowStackStrict",
+      "name": "Hardware-enforced stack protection: strict mode",
+      "summary": "Enforces shadow stacks for all modules, not only those marked /CETCOMPAT.",
+      "policy": {
+        "element": "UserShadowStack",
+        "attribute": "UserShadowStackStrictMode"
+      },
+      "cmdlet": "UserShadowStackStrictMode",
+      "creation": {
+        "attribute": "MitigationPolicy",
+        "word": 1,
+        "mask": "0x30000000",
+        "bits": "0x30000000"
+      },
+      "audit": {
+        "cmdlet": null,
+        "policyAttribute": null,
+        "creation": null,
+        "auditEvents": [],
+        "enforceEvents": [
+          26
+        ]
+      },
+      "requires": [
+        "ShadowStack"
+      ],
+      "conflicts": [],
+      "minBuild": 19041,
+      "bitness": [
+        64
+      ],
+      "hardware": "cet",
+      "weight": 4,
+      "rationale": "Removes the exemption for modules that were not built CET-compatible.",
+      "compatibility": "Any module that manipulates return addresses (some packers, protectors and older JITs) terminates the process.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference",
+        "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute"
+      ]
+    }
+  ]
+}

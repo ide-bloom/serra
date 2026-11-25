@@ -1,0 +1,13 @@
+# SERRA_ANN_REMOTE_PLUGIN is a UNC path to ann-plugin.dll, for example
+# \\localhost\C$\path\to\ann-plugin.dll or a temporary SMB share created by the integration tests.
+name: ann-remote
+kind: console
+target:
+  executable: "%SERRA_TESTAPPS%\\ann-remote.exe"
+  arguments: ["%SERRA_ANN_REMOTE_PLUGIN%"]
+timeoutSeconds: 30
+console:
+  expect:
+    exitCode: 0
+    stdout:
+    - '^remote plugin value 42$'

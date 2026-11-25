@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Serra.App</RootNamespace>
+    <AssemblyName>Serra.App</AssemblyName>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Application.ThemeMode (the Fluent theme switch) is marked experimental in WPF. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <Description>Serra desktop app: record workloads, run searches, review evidence and manage policies.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Serra.Core\Serra.Core.csproj" />
+    <ProjectReference Include="..\Serra.Launch\Serra.Launch.csproj" />
+    <ProjectReference Include="..\Serra.Observe\Serra.Observe.csproj" />
+    <ProjectReference Include="..\Serra.Observe.Etw\Serra.Observe.Etw.csproj" />
+    <ProjectReference Include="..\Serra.Workload\Serra.Workload.csproj" />
+    <ProjectReference Include="..\Serra.Search\Serra.Search.csproj" />
+    <ProjectReference Include="..\Serra.Policy\Serra.Policy.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+  <Import Project="..\..\eng\CopyUiaHost.targets" />
+</Project>

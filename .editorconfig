@@ -1,0 +1,34 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,props,targets,csproj,xml,xaml,slnx}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{cpp,h,txt}]
+indent_size = 4
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_prefer_braces = true:warning
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_style_qualification_for_field = false:warning
+
+# Serra is an English-only developer tool; console text is not localized.
+dotnet_diagnostic.CA1303.severity = none
+# Logging argument cost is negligible next to process launches; the analyzer cannot see IsEnabled guards.
+dotnet_diagnostic.CA1873.severity = suggestion
+# Interop and model types intentionally mirror Windows names.
+dotnet_diagnostic.CA1707.severity = none

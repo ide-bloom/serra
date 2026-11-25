@@ -1,0 +1,26 @@
+<Project>
+  <!-- GUI workloads run through serra-uia.exe (FlaUI needs built-in COM interop, which Native AOT lacks).
+       This copies the host's build output next to the importing project's output so it is found at run time.
+       Release packaging publishes serra-uia separately; see .github/workflows/release.yml. -->
+  <PropertyGroup>
+    <!-- serra-uia is built for its files only; release packaging publishes it self-contained on its own. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\src\Serra.Workload.Uia\Serra.Workload.Uia.csproj"
+                      ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+  <Target Name="CopySerraUiaHost" AfterTargets="Build" Condition="'$(_IsPublishing)' != 'true'">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)..\src\Serra.Workload.Uia\Serra.Workload.Uia.csproj"
+             Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_SerraUiaTarget" />
+    </MSBuild>
+    <PropertyGroup>
+      <_SerraUiaDir>@(_SerraUiaTarget->'%(RootDir)%(Directory)')</_SerraUiaDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_SerraUiaFiles Include="$(_SerraUiaDir)**\*" Exclude="$(_SerraUiaDir)**\*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_SerraUiaFiles)" DestinationFiles="@(_SerraUiaFiles->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

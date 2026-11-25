@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Serra.Core/Serra.Core.csproj" />
+    <Project Path="src/Serra.Launch/Serra.Launch.csproj" />
+    <Project Path="src/Serra.Observe/Serra.Observe.csproj" />
+    <Project Path="src/Serra.Observe.Etw/Serra.Observe.Etw.csproj" />
+    <Project Path="src/Serra.Workload/Serra.Workload.csproj" />
+    <Project Path="src/Serra.Workload.Uia/Serra.Workload.Uia.csproj" />
+    <Project Path="src/Serra.Search/Serra.Search.csproj" />
+    <Project Path="src/Serra.Policy/Serra.Policy.csproj" />
+    <Project Path="src/Serra.Cli/Serra.Cli.csproj" />
+    <Project Path="src/Serra.App/Serra.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Serra.Tests/Serra.Tests.csproj" />
+    <Project Path="tests/Serra.IntegrationTests/Serra.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

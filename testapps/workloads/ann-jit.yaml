@@ -1,0 +1,10 @@
+name: ann-jit
+kind: console
+target:
+  executable: "%SERRA_TESTAPPS%\\ann-jit.exe"
+timeoutSeconds: 30
+console:
+  expect:
+    exitCode: 0
+    stdout:
+    - '^jit result 42$'

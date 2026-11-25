@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>Workload recorder and replayer for Serra: console scripts, UI Automation scripts (through serra-uia) and oracles.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Serra.Core\Serra.Core.csproj" />
+    <ProjectReference Include="..\Serra.Launch\Serra.Launch.csproj" />
+    <ProjectReference Include="..\Serra.Observe\Serra.Observe.csproj" />
+    <ProjectReference Include="..\Serra.Search\Serra.Search.csproj" />
+    <ProjectReference Include="..\Serra.Policy\Serra.Policy.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Serra.IntegrationTests" />
+  </ItemGroup>
+</Project>

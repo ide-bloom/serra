@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>serra-uia</AssemblyName>
+    <RootNamespace>Serra.Workload.Uia</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Description>UI Automation host for Serra: records and replays GUI workloads with FlaUI. Runs as a separate process because UI Automation's COM interop is not available under Native AOT.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Serra.Core\Serra.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FlaUI.UIA3" />
+  </ItemGroup>
+</Project>

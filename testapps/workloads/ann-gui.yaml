@@ -1,0 +1,19 @@
+# GUI workload replayed through UI Automation. Win32 control ids appear as automation ids
+# (102 is the status label); the label's text is its value.
+name: ann-gui
+kind: gui
+target:
+  executable: "%SERRA_TESTAPPS%\\ann-gui.exe"
+timeoutSeconds: 30
+steps:
+- waitWindow: {title: "Ann GUI"}
+- expectValue: {automationId: "102"}
+- invoke: {name: "Greet", controlType: "Button"}
+- expectValue: {automationId: "102", value: "Hello from ann-gui"}
+- expectTitle: {}
+- close: {}
+oracles:
+  exitCode: true
+  noCrash: true
+  noEnforcementEvents: true
+  checkpoints: true

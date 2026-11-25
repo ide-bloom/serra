@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+publish/
+artifacts/
+build/
+out/
+
+# Serra run data (trial records, baselines, search results, reports)
+runs/
+
+# IDE and tooling
+.vs/
+.vscode/
+*.user
+*.suo
+TestResults/
+*.binlog

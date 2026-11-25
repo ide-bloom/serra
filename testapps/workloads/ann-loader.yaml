@@ -1,0 +1,10 @@
+name: ann-loader
+kind: console
+target:
+  executable: "%SERRA_TESTAPPS%\\ann-loader.exe"
+timeoutSeconds: 30
+console:
+  expect:
+    exitCode: 0
+    stdout:
+    - '^plugin value 42$'

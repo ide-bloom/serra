@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>serra</AssemblyName>
+    <RootNamespace>Serra.Cli</RootNamespace>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <Description>serra: finds the strongest Exploit Protection configuration each application can run with.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Serra.Core\Serra.Core.csproj" />
+    <ProjectReference Include="..\Serra.Launch\Serra.Launch.csproj" />
+    <ProjectReference Include="..\Serra.Observe\Serra.Observe.csproj" />
+    <ProjectReference Include="..\Serra.Workload\Serra.Workload.csproj" />
+    <ProjectReference Include="..\Serra.Search\Serra.Search.csproj" />
+    <ProjectReference Include="..\Serra.Policy\Serra.Policy.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" />
+  </ItemGroup>
+  <Import Project="..\..\eng\CopyUiaHost.targets" />
+</Project>

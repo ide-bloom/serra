@@ -1,0 +1,50 @@
+{
+  "description": "Mitigations each test application must be found incompatible with. Every other mitigation the search can test on the machine must end up enabled. auditPredicted lists what an elevated audit run must flag. CIG is not listed there: on Windows 11 23H2 (build 22631) CIG audit mode writes no Security-Mitigations event 11, so audit cannot predict it; the search still finds CIG through enforce-mode trials.",
+  "apps": {
+    "ann-clean": {
+      "incompatible": [],
+      "auditPredicted": []
+    },
+    "ann-jit": {
+      "incompatible": [
+        "ACG"
+      ],
+      "auditPredicted": [
+        "ACG"
+      ]
+    },
+    "ann-spawn": {
+      "incompatible": [
+        "ChildProcess"
+      ],
+      "auditPredicted": [
+        "ChildProcess"
+      ]
+    },
+    "ann-loader": {
+      "incompatible": [
+        "CIG"
+      ],
+      "auditPredicted": []
+    },
+    "ann-gui": {
+      "incompatible": [
+        "Win32kSystemCalls"
+      ],
+      "auditPredicted": [
+        "Win32kSystemCalls"
+      ]
+    },
+    "ann-remote": {
+      "incompatible": [
+        "CIG",
+        "LowLabelImages",
+        "RemoteImages"
+      ],
+      "auditPredicted": [
+        "LowLabelImages",
+        "RemoteImages"
+      ]
+    }
+  }
+}

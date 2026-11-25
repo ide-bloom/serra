@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <RootNamespace>Serra.Core</RootNamespace>
+    <Description>Mitigation catalog, workload model, run results, scoring and statistics for Serra.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\catalog\mitigations.json" LogicalName="Serra.Core.mitigations.json" Link="Catalog\mitigations.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Serra.Tests" />
+  </ItemGroup>
+</Project>

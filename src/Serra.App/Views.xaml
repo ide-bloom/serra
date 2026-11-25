@@ -1,0 +1,274 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Serra.App.ViewModels">
+
+  <Style x:Key="PageTitle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="26" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
+  <Style x:Key="Caption" TargetType="TextBlock">
+    <Setter Property="Opacity" Value="0.7" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,0,0,16" />
+  </Style>
+  <Style x:Key="Label" TargetType="TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,0,12,0" />
+  </Style>
+  <Style x:Key="Toolbar" TargetType="StackPanel">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Margin" Value="0,0,0,12" />
+  </Style>
+  <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Margin" Value="0,0,8,0" />
+    <Setter Property="MinWidth" Value="96" />
+  </Style>
+  <Style x:Key="Accent" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+  </Style>
+
+  <!-- Applications -->
+  <DataTemplate DataType="{x:Type vm:ApplicationsViewModel}">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top">
+        <TextBlock Text="Applications" Style="{StaticResource PageTitle}" />
+        <TextBlock Style="{StaticResource Caption}">
+          <Run Text="Workspace:" /> <Run Text="{Binding WorkspacePath, Mode=OneWay}" />
+        </TextBlock>
+        <StackPanel Style="{StaticResource Toolbar}">
+          <Button Content="Search…" Command="{Binding SearchCommand}" Style="{StaticResource Accent}" />
+          <Button Content="Run baseline" Command="{Binding BaselineCommand}" />
+          <Button Content="Results" Command="{Binding ResultsCommand}" />
+          <Button Content="Open report" Command="{Binding ReportCommand}" />
+          <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+        </StackPanel>
+      </StackPanel>
+      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Margin="0,12,0,0" Opacity="0.8" />
+      <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True"
+                HeadersVisibility="Column" GridLinesVisibility="None" SelectionMode="Single">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Application" Binding="{Binding App}" Width="*" />
+          <DataGridTextColumn Header="Image" Binding="{Binding Executable}" Width="*" />
+          <DataGridTextColumn Header="Score" Binding="{Binding Score}" Width="90" />
+          <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="1.2*" />
+          <DataGridTextColumn Header="Last search" Binding="{Binding LastSearch}" Width="*" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- Recorder -->
+  <DataTemplate DataType="{x:Type vm:RecorderViewModel}">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top">
+        <TextBlock Text="Record a workload" Style="{StaticResource PageTitle}" />
+        <TextBlock Style="{StaticResource Caption}" Text="Windowed programs are recorded from UI Automation events as you use them; console programs are run once and their output becomes the expectation." />
+        <Grid Margin="0,0,0,12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition />
+            <RowDefinition />
+          </Grid.RowDefinitions>
+          <TextBlock Text="Program" Style="{StaticResource Label}" />
+          <TextBox Grid.Column="1" Text="{Binding Executable, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+          <Button Grid.Column="2" Content="Browse…" Command="{Binding BrowseCommand}" Margin="8,4,0,4" />
+          <TextBlock Grid.Row="1" Text="Name" Style="{StaticResource Label}" />
+          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+          <TextBlock Grid.Row="2" Text="Arguments" Style="{StaticResource Label}" />
+          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+        </Grid>
+        <StackPanel Style="{StaticResource Toolbar}">
+          <Button Content="Start recording" Command="{Binding StartCommand}" Style="{StaticResource Accent}" />
+          <Button Content="Checkpoint focused value" Command="{Binding CheckpointCommand}" />
+          <Button Content="Checkpoint title" Command="{Binding TitleCommand}" />
+          <Button Content="Screenshot" Command="{Binding ScreenshotCommand}" />
+          <Button Content="Stop" Command="{Binding StopCommand}" />
+        </StackPanel>
+      </StackPanel>
+      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12,0,0" Opacity="0.8" />
+      <ListBox ItemsSource="{Binding Steps}" FontFamily="Cascadia Mono, Consolas" />
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- Search -->
+  <DataTemplate DataType="{x:Type vm:SearchViewModel}">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top">
+        <TextBlock Text="Search" Style="{StaticResource PageTitle}" />
+        <TextBlock Style="{StaticResource Caption}" Text="Finds the strongest configuration under which the workload behaves like its baseline. Trials apply mitigations only to the processes Serra launches unless per-image mode is on." />
+        <WrapPanel Margin="0,0,0,12">
+          <TextBlock Text="Application" Style="{StaticResource Label}" />
+          <ComboBox ItemsSource="{Binding Apps}" SelectedItem="{Binding App}" MinWidth="180" Margin="0,0,20,0" />
+          <TextBlock Text="Budget (min)" Style="{StaticResource Label}" />
+          <TextBox Text="{Binding Budget}" Width="70" Margin="0,0,20,0" />
+          <TextBlock Text="Runs per configuration" Style="{StaticResource Label}" />
+          <TextBox Text="{Binding RunsPerConfig}" Width="50" Margin="0,0,20,0" />
+          <CheckBox Content="Per-image trials (elevated)" IsChecked="{Binding PerImage}" VerticalAlignment="Center" />
+        </WrapPanel>
+        <WrapPanel Margin="0,0,0,12">
+          <TextBlock Text="Include" Style="{StaticResource Label}" />
+          <TextBox Text="{Binding Include}" Width="260" Margin="0,0,20,0" ToolTip="Comma-separated mitigation ids; empty means all" />
+          <TextBlock Text="Exclude" Style="{StaticResource Label}" />
+          <TextBox Text="{Binding Exclude}" Width="260" ToolTip="Comma-separated mitigation ids" />
+        </WrapPanel>
+        <StackPanel Style="{StaticResource Toolbar}">
+          <Button Content="Start search" Command="{Binding StartCommand}" Style="{StaticResource Accent}" />
+          <Button Content="Cancel" Command="{Binding CancelCommand}" />
+        </StackPanel>
+        <UniformGrid Columns="4" Margin="0,0,0,12">
+          <StackPanel><TextBlock Text="Configurations" Opacity="0.7" /><TextBlock Text="{Binding Configurations}" FontSize="24" /></StackPanel>
+          <StackPanel><TextBlock Text="Trials" Opacity="0.7" /><TextBlock Text="{Binding Runs}" FontSize="24" /></StackPanel>
+          <StackPanel><TextBlock Text="Elapsed" Opacity="0.7" /><TextBlock Text="{Binding Elapsed}" FontSize="24" /></StackPanel>
+          <StackPanel><TextBlock Text="Budget left" Opacity="0.7" /><TextBlock Text="{Binding Remaining}" FontSize="24" /></StackPanel>
+        </UniformGrid>
+        <TextBlock Text="{Binding Phase}" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding CurrentConfig}" TextWrapping="Wrap" Opacity="0.8" Margin="0,2,0,8" />
+      </StackPanel>
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="3*" />
+          <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+        <ListBox ItemsSource="{Binding Log}" FontFamily="Cascadia Mono, Consolas" Margin="0,0,8,0" />
+        <DockPanel Grid.Column="1">
+          <TextBlock DockPanel.Dock="Top" Text="Live Security-Mitigations events (elevated only)" Opacity="0.7" Margin="0,0,0,4" />
+          <ListBox ItemsSource="{Binding LiveEvents}" FontFamily="Cascadia Mono, Consolas" />
+        </DockPanel>
+      </Grid>
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- Results -->
+  <DataTemplate DataType="{x:Type vm:ResultsViewModel}">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top">
+        <TextBlock Text="Results" Style="{StaticResource PageTitle}" />
+        <StackPanel Style="{StaticResource Toolbar}">
+          <TextBlock Text="Application" Style="{StaticResource Label}" />
+          <ComboBox ItemsSource="{Binding Apps}" SelectedItem="{Binding App}" MinWidth="200" />
+        </StackPanel>
+        <TextBlock Text="{Binding Headline}" Style="{StaticResource Caption}" />
+      </StackPanel>
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="3*" />
+          <RowDefinition Height="2*" />
+        </Grid.RowDefinitions>
+        <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True"
+                  HeadersVisibility="Column" GridLinesVisibility="None" SelectionMode="Single">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Mitigation" Binding="{Binding Name}" Width="2*" />
+            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*" />
+            <DataGridTextColumn Header="Weight" Binding="{Binding Weight}" Width="70" />
+            <DataGridTextColumn Header="Applied as" Binding="{Binding Method}" Width="*" />
+            <DataGridTextColumn Header="Evidence" Binding="{Binding Summary}" Width="3*" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <GroupBox Grid.Row="1" Header="Evidence chain" Margin="0,12,0,0">
+          <ItemsControl ItemsSource="{Binding Selected.Evidence}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </GroupBox>
+      </Grid>
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- Policy -->
+  <DataTemplate DataType="{x:Type vm:PolicyViewModel}">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top">
+        <TextBlock Text="Policy" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="{Binding ElevationNote}" Style="{StaticResource Caption}" />
+        <StackPanel Style="{StaticResource Toolbar}">
+          <Button Content="Export XML…" Command="{Binding ExportCommand}" Style="{StaticResource Accent}" />
+          <Button Content="Apply XML…" Command="{Binding ApplyCommand}" />
+          <Button Content="Roll back last apply" Command="{Binding RollbackCommand}" />
+        </StackPanel>
+      </StackPanel>
+      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12,0,0" Opacity="0.8" />
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="3*" />
+          <RowDefinition Height="2*" />
+        </Grid.RowDefinitions>
+        <DataGrid ItemsSource="{Binding Apps}" AutoGenerateColumns="False" HeadersVisibility="Column" GridLinesVisibility="None" CanUserAddRows="False">
+          <DataGrid.Columns>
+            <DataGridCheckBoxColumn Header="Include" Binding="{Binding Include, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+            <DataGridTextColumn Header="Image" Binding="{Binding Executable}" IsReadOnly="True" Width="*" />
+            <DataGridTextColumn Header="Proven mitigations" Binding="{Binding EnabledText}" IsReadOnly="True" Width="4*" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <GroupBox Grid.Row="1" Header="Apply and rollback history" Margin="0,12,0,0">
+          <ListBox ItemsSource="{Binding History}" BorderThickness="0" />
+        </GroupBox>
+      </Grid>
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- Fleet -->
+  <DataTemplate DataType="{x:Type vm:FleetViewModel}">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top">
+        <TextBlock Text="Fleet merge" Style="{StaticResource PageTitle}" />
+        <TextBlock Style="{StaticResource Caption}" Text="Combine search results from several machines. A mitigation is kept only if every machine proved it compatible; the rest are listed with the machine that held them back." />
+        <StackPanel Style="{StaticResource Toolbar}">
+          <Button Content="Add results…" Command="{Binding AddCommand}" />
+          <Button Content="Clear" Command="{Binding ClearCommand}" />
+          <Button Content="Merge" Command="{Binding MergeCommand}" Style="{StaticResource Accent}" />
+          <Button Content="Save merged policy…" Command="{Binding SavePolicyCommand}" />
+        </StackPanel>
+        <ListBox ItemsSource="{Binding Files}" MaxHeight="140" Margin="0,0,0,12" />
+      </StackPanel>
+      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Margin="0,12,0,0" Opacity="0.8" />
+      <ListBox ItemsSource="{Binding Lines}" FontFamily="Cascadia Mono, Consolas" />
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- Settings -->
+  <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+    <StackPanel>
+      <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+      <TextBlock Text="{Binding MachineSummary}" Style="{StaticResource Caption}" />
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="220" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="Workspace" Style="{StaticResource Label}" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,6">
+          <TextBlock Text="{Binding Workspace}" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <Button Content="Change…" Command="{Binding BrowseWorkspaceCommand}" />
+        </StackPanel>
+        <TextBlock Grid.Row="1" Text="Theme" Style="{StaticResource Label}" />
+        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="160" HorizontalAlignment="Left" Margin="0,6" />
+        <TextBlock Grid.Row="2" Text="Default budget (minutes)" Style="{StaticResource Label}" />
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding DefaultBudgetMinutes}" Width="100" HorizontalAlignment="Left" Margin="0,6" />
+        <TextBlock Grid.Row="3" Text="Default runs per configuration" Style="{StaticResource Label}" />
+        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding DefaultRunsPerConfig}" Width="100" HorizontalAlignment="Left" Margin="0,6" />
+        <TextBlock Grid.Row="4" Text="Default baseline runs" Style="{StaticResource Label}" />
+        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding DefaultBaselineRuns}" Width="100" HorizontalAlignment="Left" Margin="0,6" />
+        <TextBlock Grid.Row="5" Text="Journal and backups" Style="{StaticResource Label}" />
+        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DataDirectory}" VerticalAlignment="Center" Margin="0,6" />
+      </Grid>
+    </StackPanel>
+  </DataTemplate>
+</ResourceDictionary>
