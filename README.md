@@ -204,9 +204,8 @@ oracles:
 - A pilot mode that applies an exported policy in audit mode on a fleet and imports the resulting events.
 - Signed release binaries.
 
-## Contributing, security, license
+## Security, license
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): building, testing and catalog changes.
 - [SECURITY.md](SECURITY.md): reporting vulnerabilities privately.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - [MIT License](LICENSE); third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
